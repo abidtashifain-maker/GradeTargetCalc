@@ -14,5 +14,5 @@ class IndexNowSelection(unittest.TestCase):
  def test_noncontent_and_invalid_paths_not_sent(self):
   self.assertEqual(changed_urls(['site-config.json','dist/../example/index.html','dist/assets/app.js']),[])
  def test_current_sitemap_is_valid(self):
-  self.assertEqual(len(sitemap_urls(Path(__file__).resolve().parents[1]/'dist/sitemap.xml')),58)
+  self.assertEqual(len(sitemap_urls(Path(__file__).resolve().parents[1]/'dist/sitemap.xml')),59)
 if __name__=='__main__':unittest.main()

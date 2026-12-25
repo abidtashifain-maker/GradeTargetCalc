@@ -46,7 +46,7 @@ for g in new:
  for slug in g['tool_slugs']:assert f'/{slug}/' in p.links
  hub=(ROOT/'dist/guides/index.html').read_text();assert f'/guides/{g["slug"]}/' in hub
  assert any(f'/guides/{g["slug"]}/' in f.read_text() for f in (ROOT/'dist').glob('*/index.html') if f.parent.name!='guides'),('no calculator link to guide',g['slug'])
-assert len(list((ROOT/'dist/guides').glob('*/index.html')))==21
+assert len(list((ROOT/'dist/guides').glob('*/index.html')))==22
 ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
 for u in ET.parse(ROOT/'dist/sitemap.xml').getroot():assert u.find('s:lastmod',ns) is not None
-print(f'Study guide audit passed:18 new original guides ({min(counts)}–{max(counts)} words),21 guides total; valid article schema, hub/calculator links and dated sitemap.')
+print(f'Study guide audit passed:19 new original guides ({min(counts)}–{max(counts)} words),22 guides total; valid article schema, hub/calculator links and dated sitemap.')
