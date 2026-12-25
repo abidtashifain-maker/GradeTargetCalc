@@ -1,5 +1,6 @@
 """Static study-guide pages, navigation and topic metadata."""
 from pathlib import Path
+from datetime import date
 import json,html,re,math
 from editorial import word_count
 ROOT=Path(__file__).resolve().parents[1]
@@ -8,7 +9,7 @@ def esc(s):return html.escape(str(s),quote=True)
 def load_guides():
     result=[]
     for file in sorted((ROOT/'content').glob('guides-*.json')):result.extend(json.loads(file.read_text()))
-    if len(result)!=18:raise ValueError('Expected18 complete new study guides')
+    if len(result)!=19:raise ValueError('Expected19 complete new study guides')
     if len({x['slug'] for x in result})!=len(result):raise ValueError('Duplicate study guide slug')
     return result
 
@@ -17,6 +18,8 @@ def guide_cards(guides):
 
 def render_guide(g,all_guides,tools,base):
     title=g['title'];slug=g['slug'];url=base+'/guides/'+slug+'/'
+    published=g.get('published',PUBLISHED);modified=g.get('modified',published)
+    published_label=date.fromisoformat(published).strftime('%d %B %Y').lstrip('0')
     # Link only the first explicit mention of a named tool in the article.
     used=set()
     aliases={t: s for s,t,d,i,k in tools}
@@ -48,7 +51,7 @@ def render_guide(g,all_guides,tools,base):
     pool=sorted((x for x in all_guides if x['slug']!=slug),key=lambda x:x['category']!=g['category'])
     start=all_guides.index(g)%max(len(pool),1)
     related=(pool[start:]+pool[:start])[:3]
-    body=f'''<div class="wrap"><header class="page-hero"><div class="crumb"><a href="/">Home</a> / <a href="/guides/">Study guides</a></div><span class="eyebrow">{esc(g['category'])}</span><h1>{esc(title)}</h1><p class="lead">{esc(g['description'])}</p><p class="guide-byline">By <a href="/about/">GradeTargetCalc</a> · Published <time datetime="{PUBLISHED}">2 November 2026</time> · {math.ceil(words/220)} min read</p></header><nav class="learning-nav" aria-label="Guide contents"><span>In this guide</span><div>{toc}<a href="#guide-faq">FAQs</a><a href="#guide-sources">Sources</a></div></nav><article class="study-article" data-guide-slug="{esc(slug)}" data-guide-words="{words}">{main}</article><aside class="guide-sources" id="guide-sources"><h2>Sources and scope</h2><p>These references explain the relevant methods or institutional context. Worked numerical scenarios are illustrative; your syllabus and institution determine the rules that apply to you.</p><ul>{source_links}</ul><p><a href="/methodology/">Calculation and editorial methodology</a> · <a href="/contact/">Report a correction</a></p></aside><section class="section"><div class="section-title"><h2>Put the guide into practice</h2></div><div class="grid">{tool_links}</div></section><section class="section"><div class="section-title"><h2>Keep learning</h2><a href="/guides/">All study guides →</a></div><div class="grid">{guide_cards(related)}</div></section></div>'''
-    schema={'@context':'https://schema.org','@type':'Article','headline':title,'description':g['description'],'url':url,'mainEntityOfPage':url,'datePublished':PUBLISHED,'author':{'@type':'Person','name':'Tashif Hasnain','url':base+'/about/'},'dateModified':PUBLISHED,'image':base+'/assets/og-image.png','publisher':{'@type':'Organization','name':'GradeTargetCalc','url':base+'/'},'inLanguage':'en','articleSection':g['category'],'wordCount':words}
+    body=f'''<div class="wrap"><header class="page-hero"><div class="crumb"><a href="/">Home</a> / <a href="/guides/">Study guides</a></div><span class="eyebrow">{esc(g['category'])}</span><h1>{esc(title)}</h1><p class="lead">{esc(g['description'])}</p><p class="guide-byline">By <a href="/about/">GradeTargetCalc</a> · Published <time datetime="{published}">{published_label}</time> · {math.ceil(words/220)} min read</p></header><nav class="learning-nav" aria-label="Guide contents"><span>In this guide</span><div>{toc}<a href="#guide-faq">FAQs</a><a href="#guide-sources">Sources</a></div></nav><article class="study-article" data-guide-slug="{esc(slug)}" data-guide-words="{words}">{main}</article><aside class="guide-sources" id="guide-sources"><h2>Sources and scope</h2><p>These references explain the relevant methods or institutional context. Worked numerical scenarios are illustrative; your syllabus and institution determine the rules that apply to you.</p><ul>{source_links}</ul><p><a href="/methodology/">Calculation and editorial methodology</a> · <a href="/contact/">Report a correction</a></p></aside><section class="section"><div class="section-title"><h2>Put the guide into practice</h2></div><div class="grid">{tool_links}</div></section><section class="section"><div class="section-title"><h2>Keep learning</h2><a href="/guides/">All study guides →</a></div><div class="grid">{guide_cards(related)}</div></section></div>'''
+    schema={'@context':'https://schema.org','@type':'Article','headline':title,'description':g['description'],'url':url,'mainEntityOfPage':url,'datePublished':published,'author':{'@type':'Person','name':'Tashif Hasnain','url':base+'/about/'},'dateModified':modified,'image':base+'/assets/og-image.png','publisher':{'@type':'Organization','name':'GradeTargetCalc','url':base+'/'},'inLanguage':'en','articleSection':g['category'],'wordCount':words}
     faq_schema={'@context':'https://schema.org','@type':'FAQPage','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for q,a in g['faqs']]}
     return body,[schema,faq_schema],words
