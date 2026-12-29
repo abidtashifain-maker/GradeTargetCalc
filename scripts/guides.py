@@ -9,7 +9,7 @@ def esc(s):return html.escape(str(s),quote=True)
 def load_guides():
     result=[]
     for file in sorted((ROOT/'content').glob('guides-*.json')):result.extend(json.loads(file.read_text()))
-    if len(result)!=19:raise ValueError('Expected19 complete new study guides')
+    if len(result)!=20:raise ValueError('Expected20 complete new study guides')
     if len({x['slug'] for x in result})!=len(result):raise ValueError('Duplicate study guide slug')
     return result
 
